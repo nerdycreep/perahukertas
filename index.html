@@ -2,16 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Letter the Wind Took</title>
 <meta name="claude:search" content="A small romantic paper boat game. Steer a paper boat to catch four torn pieces of a letter, each with a pressed flower, then read the whole love letter.">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--sky:#bcd6e6;--paper:#fffdf6;--ink:#27364f;--red:#c9485b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky:#1d2b45;--paper:#2e3a52;--ink:#f3eee0;--red:#f08a98;color-scheme:dark}}
-:root[data-theme="dark"]{--sky:#1d2b45;--paper:#2e3a52;--ink:#f3eee0;--red:#f08a98;color-scheme:dark}
+:root{--sky:#bcd6e6;--paper:#fffdf6;--ink:#27364f;--red:#c9485b;color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
-body{background:var(--sky);color:var(--ink);font:500 1.45rem/1.35 Caveat,cursive}
+body{background:var(--sky);color:var(--ink);font:500 1.05rem/1.6 Quicksand,sans-serif}
 main{height:100%;max-width:440px;margin:auto;position:relative;overflow:hidden}
 canvas{width:100%;height:100%;display:block;touch-action:none}
 #hint{position:absolute;top:12px;left:16px;right:16px;text-align:center;pointer-events:none}
@@ -19,7 +18,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 #card[hidden]{display:none}
 .note{margin:auto;width:100%;padding:28px 24px;background:var(--paper);text-align:center;border:8px solid transparent;border-image:repeating-linear-gradient(135deg,var(--red) 0 10px,var(--paper) 10px 18px,#4d74a8 18px 28px,var(--paper) 28px 36px) 8}
 .note p{margin:0 0 14px}.flower{font-size:3rem}
-button{font:italic 600 1.05rem 'Cormorant Garamond',Georgia,serif;background:var(--ink);color:var(--paper);border:0;border-radius:4px;padding:8px 28px;cursor:pointer}
+button{font:700 1.05rem Quicksand,sans-serif;background:var(--ink);color:var(--paper);border:0;border-radius:4px;padding:8px 28px;cursor:pointer}
 #hint{color:#fff;text-shadow:0 1px 4px #1f3d55}
 .note{box-shadow:0 14px 40px #1f3d5566}
 @media (prefers-reduced-motion:no-preference){.note{animation:in .45s ease-out}@keyframes in{from{transform:scale(.85) rotate(-3deg);opacity:0}}}
@@ -27,29 +26,39 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 button{background:transparent;color:var(--ink);border:1.5px solid var(--ink);outline:1.5px solid var(--ink);outline-offset:4px;border-radius:2px;padding:3px 18px;margin:8px 0 4px;transition:background .2s,color .2s}
 button:hover,button:active{background:var(--ink);color:var(--paper)}
 svg{vertical-align:middle;margin:0 2px}
-h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;line-height:1.05;margin:0 0 14px}h1{font-size:2.5rem}h2{font-size:1.9rem}
+h1,h2{font-family:'Dancing Script',cursive;line-height:1.15;margin:0 0 14px}h1{font-size:2.5rem}h2{font-size:1.9rem}
 #card{backdrop-filter:blur(3px)}
 #card.crash{background:radial-gradient(circle,#14304acc,#14304a66);color:#fff;text-shadow:0 2px 8px #0b1d30}
-.crash .note{background:none;border:0;box-shadow:none}.crash h2{font-size:3.4rem;margin:0}
-.crash button{color:#fff;border-color:#fff;outline-color:#fff;text-shadow:none}.crash button:hover,.crash button:active{background:#fff;color:#14304a}
+.crash .note{background:none;border:0;box-shadow:none}.crash h2{font-size:3.4rem;margin:0 0 22px}
 .dots{display:flex;justify-content:center;gap:14px;margin-top:6px}
 .dots i{width:12px;height:22px;border:1.5px solid #fff;border-radius:3px 3px 6px 6px;position:relative;opacity:.55}
 .dots i::before{content:"";position:absolute;left:2px;right:2px;top:-7px;height:6px;border:1.5px solid #fff;border-bottom:0}
 .dots .done{background:#ffd98a;opacity:1}.dots .now{opacity:1;box-shadow:0 0 10px #fff}
 .track{width:46%;height:3px;margin:12px auto 6px;background:#ffffff55;border-radius:3px}.track b{display:block;width:0;height:100%;background:#ffd98a;border-radius:3px}
-#hint small{font:italic 600 1rem 'Cormorant Garamond',Georgia,serif;display:block;animation:bye .8s 3.5s forwards}@keyframes bye{to{opacity:0}}
+#hint small{font:700 1rem Quicksand,sans-serif;display:block;animation:bye .8s 3.5s forwards}@keyframes bye{to{opacity:0}}
+.note{position:relative;border:0;border-image:none;width:calc(100% - 16px);margin:auto;padding:34px 24px;background:linear-gradient(90deg,#e8d3a6,#fbf0d3 14%,#fdf5df 86%,#e8d3a6)}
+.note::before,.note::after{content:"";position:absolute;left:-12px;right:-12px;height:24px;border-radius:12px;background:linear-gradient(#f8e9c4,#d9ba80 60%,#a9854f);box-shadow:0 5px 8px #5a3f1c44}
+.note::before{top:-14px}.note::after{bottom:-14px}
+.crash .note{background:none}.crash .note::before,.crash .note::after{display:none}
+.wrap{margin:auto;width:100%;text-align:center}
+#btn{font:700 1.15rem Quicksand,sans-serif;margin:34px auto 0;padding:8px 28px;border:0;outline:0;border-radius:99px;background:#27364f;color:#fffdf6;box-shadow:0 6px 16px #1f3d5555}
+#btn:hover,#btn:active{background:#3b4f70;color:#fff}
+#btn:focus-visible{outline:2px solid #27364f;outline-offset:3px}
+.crash #btn{background:#fff;color:#14304a;margin-top:12px}
+h1{text-wrap:balance}
 </style>
 </head>
 <body>
 <main>
 <canvas id="c" aria-label="Paper boat game. Drag or use arrow keys to steer."></canvas>
 <div id="hint"></div>
-<div id="card"><div class="note" id="note"></div></div>
+<div id="card"><div class="wrap"><div class="note" id="note"></div><button id="btn"></button></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
 const bloom=(n,c,core,w)=>'<svg width="30" height="39" viewBox="-27 -27 54 70" aria-hidden="true"><path d="M0 8Q-4 26 1 42" stroke="#6f9b76" stroke-width="3" fill="none"/><path d="M0 30q14-2 16-13q-13 0-16 13" fill="#8db98a"/>'+Array.from({length:n},(_,i)=>'<ellipse cy="-13" rx="'+w+'" ry="13" fill="'+c+'" stroke="#27364f33" transform="rotate('+i*360/n+')"/>').join('')+'<circle r="7" fill="'+core+'"/></svg>';
 // ===== EDIT YOUR WORDS HERE (keep the "quotes" around each line) =====
+const TITLE = "All Waves Lead to You";
 const NAME = "(Name)";
 const FROM = "@gaanggers";
 const BOTTLES = [
@@ -69,14 +78,14 @@ let level=0,W,H,state='wait',p,v,drag,misses=0,t=0;
 function size(){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
 addEventListener('resize',size);size();
 let bx,aim,rocks,piece,hold=0;
-function card(html,label,fn){$('card').className='';$('note').innerHTML=html+'<button>'+label+'</button>';$('card').hidden=false;$('hint').innerHTML='';$('note').querySelector('button').onclick=fn}
+function card(html,label,fn){$('card').className='';$('note').innerHTML=html;$('btn').textContent=label;$('card').hidden=false;$('hint').innerHTML='';$('btn').onclick=fn}
 function play(){$('card').hidden=true;state='sail';bx=aim=W/2;rocks=[];piece=null;t=0;misses=0;hint()}
 function hint(){$('hint').innerHTML='<div class="dots">'+[0,1,2,3].map(i=>'<i class="'+(i<level?'done':i===level?'now':'')+'"></i>').join('')+'</div><div class="track"><b id="bar"></b></div><small>Drag to steer, dodge the rocks</small>'}
 function steer(e){const r=c.getBoundingClientRect();aim=e.clientX-r.left}
 c.onpointerdown=c.onpointermove=steer;
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){aim=bx-60}if(e.key==='ArrowRight'){aim=bx+60}});
 function caught(){state='wait';const [f,line]=pieces[level];
-card('<p>A message in a bottle</p><p>'+f+'</p><p>'+line+'</p>',level<3?'Find the next bottle':'Put the letter together',()=>{level++;level<4?play():ending()})}
+card('<p>'+f+'</p><p>'+line+'</p>',level<3?'Find the next bottle':'Put the letter together',()=>{level++;level<4?play():ending()})}
 function ending(){card('<p>Dear '+NAME+',</p>'+LETTER.map(l=>'<p>'+l+'</p>').join('')+'<p>With love,<br>'+FROM+'</p><p>'+pieces.map(a=>a[0]).join('')+'</p>','Play again',()=>{level=0;play()})}
 function oval(px,py,rx,ry,col,rot){x.fillStyle=col;x.beginPath();x.ellipse(px,py,rx,ry,rot||0,0,7);x.fill()}
 function shape(pts,col){x.fillStyle=col;x.beginPath();pts.forEach(n=>x.lineTo(n[0],n[1]));x.closePath();x.fill()}
@@ -110,7 +119,7 @@ if(rocks){for(const r of rocks)rock(r);
 if(piece)bottle(piece.x,piece.y)}
 boat(state==='sail'?bx:W/2,by);
 requestAnimationFrame(loop)}
-card('<h1>The Letter<br>the Wind Took</h1><p>Dear '+NAME+',<br>I’ve been meaning to tell you…</p><p>Whoosh. The wind took the rest. Now it’s floating downriver in four bottles.<br>Help me find them?</p>','Set sail',play);
+card('<h1>'+TITLE+'</h1><p>Dear '+NAME+',<br>I’ve been meaning to tell you…</p><p>Whoosh. The wind took the rest. Now it’s floating downriver in four bottles.<br>Help me find them?</p>','Set sail',play);
 loop();
 </script>
 </body>
