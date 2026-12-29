@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Letter the Wind Took</title>
+<meta name="claude:search" content="A small romantic paper boat game. Steer a paper boat to catch four torn pieces of a letter, each with a pressed flower, then read the whole love letter.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#bcd6e6;--paper:#fffdf6;--ink:#27364f;--red:#c9485b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky:#1d2b45;--paper:#2e3a52;--ink:#f3eee0;--red:#f08a98;color-scheme:dark}}
+:root[data-theme="dark"]{--sky:#1d2b45;--paper:#2e3a52;--ink:#f3eee0;--red:#f08a98;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--sky);color:var(--ink);font:500 1.45rem/1.35 Caveat,cursive}
+main{height:100%;max-width:440px;margin:auto;position:relative;overflow:hidden}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#hint{position:absolute;top:12px;left:16px;right:16px;text-align:center;pointer-events:none}
+#card{position:absolute;inset:0;display:flex;padding:20px;overflow:auto;background:color-mix(in srgb,var(--sky) 80%,transparent)}
+#card[hidden]{display:none}
+.note{margin:auto;width:100%;padding:28px 24px;background:var(--paper);text-align:center;border:8px solid transparent;border-image:repeating-linear-gradient(135deg,var(--red) 0 10px,var(--paper) 10px 18px,#4d74a8 18px 28px,var(--paper) 28px 36px) 8}
+.note p{margin:0 0 14px}.flower{font-size:3rem}
+button{font:italic 600 1.05rem 'Cormorant Garamond',Georgia,serif;background:var(--ink);color:var(--paper);border:0;border-radius:4px;padding:8px 28px;cursor:pointer}
+#hint{color:#fff;text-shadow:0 1px 4px #1f3d55}
+.note{box-shadow:0 14px 40px #1f3d5566}
+@media (prefers-reduced-motion:no-preference){.note{animation:in .45s ease-out}@keyframes in{from{transform:scale(.85) rotate(-3deg);opacity:0}}}
+button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+button{background:transparent;color:var(--ink);border:1.5px solid var(--ink);outline:1.5px solid var(--ink);outline-offset:4px;border-radius:2px;padding:3px 18px;margin:8px 0 4px;transition:background .2s,color .2s}
+button:hover,button:active{background:var(--ink);color:var(--paper)}
+svg{vertical-align:middle;margin:0 2px}
+h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;line-height:1.05;margin:0 0 14px}h1{font-size:2.5rem}h2{font-size:1.9rem}
+#card{backdrop-filter:blur(3px)}
+#card.crash{background:radial-gradient(circle,#14304acc,#14304a66);color:#fff;text-shadow:0 2px 8px #0b1d30}
+.crash .note{background:none;border:0;box-shadow:none}.crash h2{font-size:3.4rem;margin:0}
+.crash button{color:#fff;border-color:#fff;outline-color:#fff;text-shadow:none}.crash button:hover,.crash button:active{background:#fff;color:#14304a}
+.dots{display:flex;justify-content:center;gap:14px;margin-top:6px}
+.dots i{width:12px;height:22px;border:1.5px solid #fff;border-radius:3px 3px 6px 6px;position:relative;opacity:.55}
+.dots i::before{content:"";position:absolute;left:2px;right:2px;top:-7px;height:6px;border:1.5px solid #fff;border-bottom:0}
+.dots .done{background:#ffd98a;opacity:1}.dots .now{opacity:1;box-shadow:0 0 10px #fff}
+.track{width:46%;height:3px;margin:12px auto 6px;background:#ffffff55;border-radius:3px}.track b{display:block;width:0;height:100%;background:#ffd98a;border-radius:3px}
+#hint small{font:italic 600 1rem 'Cormorant Garamond',Georgia,serif;display:block;animation:bye .8s 3.5s forwards}@keyframes bye{to{opacity:0}}
+</style>
+</head>
+<body>
+<main>
+<canvas id="c" aria-label="Paper boat game. Drag or use arrow keys to steer."></canvas>
+<div id="hint"></div>
+<div id="card"><div class="note" id="note"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
+const bloom=(n,c,core,w)=>'<svg width="30" height="39" viewBox="-27 -27 54 70" aria-hidden="true"><path d="M0 8Q-4 26 1 42" stroke="#6f9b76" stroke-width="3" fill="none"/><path d="M0 30q14-2 16-13q-13 0-16 13" fill="#8db98a"/>'+Array.from({length:n},(_,i)=>'<ellipse cy="-13" rx="'+w+'" ry="13" fill="'+c+'" stroke="#27364f33" transform="rotate('+i*360/n+')"/>').join('')+'<circle r="7" fill="'+core+'"/></svg>';
+const pieces=[
+[bloom(12,'#fffdf6','#f2c14e',4),'One selfie from you and my whole brain stops working.'],
+[bloom(8,'#b9a5e2','#6d55a8',6),'I love you more than yesterday, and yesterday was already a lot.'],
+[bloom(5,'#8fb8ee','#f2c14e',9),'Every time my phone lights up, I hope it’s you.'],
+[bloom(6,'#d65a70','#8f2338',10),'i’m obsessed with you, but like, in a cute way.']];
+let level=0,W,H,state='wait',p,v,drag,misses=0,t=0;
+function size(){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+let bx,aim,rocks,piece,hold=0;
+function card(html,label,fn){$('card').className='';$('note').innerHTML=html+'<button>'+label+'</button>';$('card').hidden=false;$('hint').innerHTML='';$('note').querySelector('button').onclick=fn}
+function play(){$('card').hidden=true;state='sail';bx=aim=W/2;rocks=[];piece=null;t=0;misses=0;hint()}
+function hint(){$('hint').innerHTML='<div class="dots">'+[0,1,2,3].map(i=>'<i class="'+(i<level?'done':i===level?'now':'')+'"></i>').join('')+'</div><div class="track"><b id="bar"></b></div><small>Drag to steer, dodge the rocks</small>'}
+function steer(e){const r=c.getBoundingClientRect();aim=e.clientX-r.left}
+c.onpointerdown=c.onpointermove=steer;
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){aim=bx-60}if(e.key==='ArrowRight'){aim=bx+60}});
+function caught(){state='wait';const [f,line]=pieces[level];
+card('<p>A message in a bottle</p><p>'+f+'</p><p>'+line+'</p>',level<3?'Find the next bottle':'Put the letter together',()=>{level++;level<4?play():ending()})}
+function ending(){card('<p>Dear you,</p><p>You found every bottle, so here’s the part I was too shy to float down a river.</p><p>I don’t need grand days with you. The quiet, ordinary ones are enough, as long as you’re in them. When things get heavy, I want to be where you rest.</p><p>Thank you for being you. I’d choose you again, every time.</p><p>Yours, always</p><p>'+pieces.map(a=>a[0]).join('')+'</p>','Play again',()=>{level=0;play()})}
+function oval(px,py,rx,ry,col,rot){x.fillStyle=col;x.beginPath();x.ellipse(px,py,rx,ry,rot||0,0,7);x.fill()}
+function shape(pts,col){x.fillStyle=col;x.beginPath();pts.forEach(n=>x.lineTo(n[0],n[1]));x.closePath();x.fill()}
+function scenery(){const n=Date.now(),g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#4f8fae');g.addColorStop(.5,'#86c2d3');g.addColorStop(1,'#4f8fae');x.fillStyle=g;x.fillRect(0,0,W,H);
+x.strokeStyle='#ffffff66';x.lineWidth=2;x.lineCap='round';for(let i=0;i<16;i++){const y=(i*71+t*2.6)%(H+40)-20,wx=W*(.13+(i*37%68)/100);x.beginPath();x.moveTo(wx,y);x.quadraticCurveTo(wx+12,y-6,wx+24,y);x.stroke()}
+for(let i=0;i<6;i++)oval(W*(.1+(i*53%80)/100),(i*163+n/90)%(H+20)-10,6,3,'#f7b9c4',i+n/900);
+for(const side of [0,1]){const m=v=>side?W-v:v;for(let y=-60+(t*2.6)%60;y<H+60;y+=60){oval(m(0),y,W*.09,44,'#6f9b76');oval(m(W*.035),y+22,13,18,'#8db98a');
+for(let k=0;k<5;k++)oval(m(W*.04)+Math.cos(k*1.26)*6,y-8+Math.sin(k*1.26)*6,4,4,side?'#fffdf6':'#f4a9b8');oval(m(W*.04),y-8,3,3,'#f2c14e')}}}
+function extras(){for(const side of [0,1]){const m=v=>side?W-v:v;for(let i=0;i<5;i++){const y=(i*211+side*90+t*2.6)%(H+160)-80;oval(m(6),y+14,30,24,'#1f3d5533');oval(m(2),y,30,27,'#3f7a63');oval(m(-4),y-9,22,19,'#559574');oval(m(8),y-12,9,7,'#7db48d')}}
+for(let i=0;i<4;i++){const px=W*(i%2?.83:.17),y=(i*237+t*2.6)%(H+60)-30;x.fillStyle='#5f9e72';x.beginPath();x.moveTo(px,y);x.arc(px,y,17,.5,6);x.fill();if(i<2){for(let k=0;k<6;k++)oval(px+Math.cos(k)*5,y+Math.sin(k)*5,5,3,'#ffd3dd',k);oval(px,y,3,3,'#f2c14e')}}}
+function rock(r){oval(r.x,r.y+10,33,13,'#ffffff66');shape([[r.x-27,r.y+8],[r.x-19,r.y-11],[r.x-3,r.y-20],[r.x+17,r.y-13],[r.x+27,r.y+7],[r.x+8,r.y+16],[r.x-14,r.y+15]],'#5f6675');shape([[r.x-19,r.y-11],[r.x-3,r.y-20],[r.x+17,r.y-13],[r.x+2,r.y-3]],'#959cab');oval(r.x-9,r.y-13,9,4,'#7ea56f',-.4)}
+function light(){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,190,150,.35)');g.addColorStop(.45,'rgba(255,220,180,0)');g.addColorStop(1,'rgba(25,45,90,.3)');x.fillStyle=g;x.fillRect(0,0,W,H);
+for(let i=0;i<14;i++){const k=Date.now()/600+i*1.7;oval(W*(.14+(i*61%72)/100),(i*97+t*1.3)%H,1.8,1.8,'rgba(255,250,220,'+(.5+Math.sin(k)*.4)+')')}}
+function bottle(px,py){const n=Date.now();x.strokeStyle='#ffffff99';x.lineWidth=2;x.beginPath();x.ellipse(px,py+14,30+Math.sin(n/200)*4,11,0,0,7);x.stroke();
+x.save();x.translate(px,py);x.rotate(.35+Math.sin(n/400)*.2);x.beginPath();x.moveTo(-7,-30);x.lineTo(7,-30);x.lineTo(7,-18);x.quadraticCurveTo(18,-12,18,0);x.lineTo(18,26);x.quadraticCurveTo(18,32,12,32);x.lineTo(-12,32);x.quadraticCurveTo(-18,32,-18,26);x.lineTo(-18,0);x.quadraticCurveTo(-18,-12,-7,-18);x.closePath();x.fillStyle='#bfe8d8cc';x.fill();
+x.fillStyle='#fff3d6';x.fillRect(-9,-8,18,32);x.fillStyle='#c9485b';x.fillRect(-9,6,18,4);x.fillStyle='#a9744f';x.fillRect(-7,-40,14,11);x.strokeStyle='#ffffffcc';x.stroke();x.beginPath();x.moveTo(-13,0);x.lineTo(-13,24);x.stroke();x.restore();
+for(let i=0;i<3;i++){const k=n/500+i*2.1;oval(px+Math.cos(k)*30,py+Math.sin(k)*30,2.5,2.5,'#fff7c2')}}
+function boat(px,py){for(let i=1;i<5;i++)oval(px,py+22+i*14,14+i*6,3,'rgba(255,255,255,'+(.4-i*.07)+')');oval(px,py+24,40,9,'#1f3d5533');
+x.save();x.translate(px,py+Math.sin(Date.now()/250)*3);x.rotate((aim-px||0)*.002);
+shape([[0,-42],[-22,4],[0,4]],'#fffdf6');shape([[0,-42],[22,4],[0,4]],'#e6dfcf');shape([[-46,0],[0,6],[0,26],[-24,24]],'#fffdf6');shape([[46,0],[0,6],[0,26],[24,24]],'#d9d1bf');
+oval(-10,10,3.5,3.5,'#c9485b');oval(-5,10,3.5,3.5,'#c9485b');shape([[-13.3,11],[-1.7,11],[-7.5,18]],'#c9485b');x.restore()}
+function loop(){x.clearRect(0,0,W,H);const by=H*.8;scenery();extras();light();
+if(state==='sail'){t++;aim=Math.max(W*.16,Math.min(W*.84,aim||W/2));bx+=(aim-bx)*.15;const sp=2.6+level*.5;
+if(t%(75-level*8)===0&&!piece)rocks.push({x:W*(.18+Math.random()*.64),y:-30});
+if(t>420&&!piece)piece={x:W*(.25+Math.random()*.5),y:-40};
+for(const r of rocks){r.y+=sp;if(!r.hit&&Math.hypot(r.x-bx,r.y-by)<40){state='wait';(card('<h2>Splash!</h2><p>You hit a rock.</p>','Try again',play),$('card').className='crash')}}
+rocks=rocks.filter(r=>r.y<H+40);
+if(piece&&state==='sail'){piece.y+=sp*.7;piece.x+=(bx-piece.x)*.01;if(Math.hypot(piece.x-bx,piece.y-by)<52)caught();else if(piece.y>H+40)piece.y=-40}
+const bar=$('bar');if(bar)bar.style.width=Math.min(100,t/4.2)+'%'}
+if(rocks){for(const r of rocks)rock(r);
+if(piece)bottle(piece.x,piece.y)}
+boat(state==='sail'?bx:W/2,by);
+requestAnimationFrame(loop)}
+card('<h1>The Letter<br>the Wind Took</h1><p>Dear you,<br>I’ve been meaning to tell you…</p><p>Whoosh. The wind took the rest. Now it’s floating downriver in four bottles.<br>Help me find them?</p>','Set sail',play);
+loop();
+</script>
+</body>
+</html>
